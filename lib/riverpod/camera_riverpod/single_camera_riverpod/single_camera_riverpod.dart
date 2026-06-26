@@ -7,10 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sales_progress_report/riverpod/camera_riverpod/compress.dart';
-import 'package:sales_progress_report/riverpod/core_control/util/image/add_date_to_image.dart';
+import 'package:sales_progress_report/riverpod/camera_riverpod/process_image_with_isolate.dart';
 import 'package:sales_progress_report/riverpod/core_control/util/image/get_image_date_from_file.dart';
 import 'interface_single_camera_riverpod.dart';
-import 'dart:ui' as ui;
 
 final singleCameraRiverpod = StateNotifierProvider.autoDispose<SingleCameraRiverpod, bool>((ref) => SingleCameraRiverpod(ref));
 
@@ -48,18 +47,16 @@ class SingleCameraRiverpod extends StateNotifier<bool> implements InterfaceSingl
 
       final exifDate = await getImageDateFromFile(image.path);
       final finalDate = exifDate;
-
       final bytes = await image.readAsBytes();
-      final codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-
-      File? file = await addDateToImage(
-        image: frame.image,
+      
+      File? file = await addDateToImageIsolate(
+        bytes: bytes,
         date: finalDate,
-        asalFoto: "Camera",
+        asalFoto: 'Camera',
+        index: '-',
       );
-      if (file == null) return null;
 
+      if (file == null) return null;
       file = await compressToTarget(file);
 
       return file;
@@ -67,6 +64,37 @@ class SingleCameraRiverpod extends StateNotifier<bool> implements InterfaceSingl
       debugPrint("Image pick error: $e");
       return null;
     }
+  }
+
+  Future<List<File>> processImagesInChunks(List<XFile> images) async {
+    List<File> processedFiles = [];
+    
+    // Batasi pemrosesan maksimal 2 gambar sekaligus (sesuaikan dengan kemampuan HP)
+    int chunkSize = 2; 
+    
+    for (int i = 0; i < images.length; i += chunkSize) {
+      int end = (i + chunkSize < images.length) ? i + chunkSize : images.length;
+      var chunk = images.sublist(i, end);
+      
+      var results = await Future.wait(chunk.map((image) async {
+        final bytes = await image.readAsBytes();
+        final exifDate = await getImageDateFromFile(image.path);
+        final finalDate = exifDate ?? DateTime.now();
+        
+        File? file = await addDateToImageIsolate(
+          bytes: bytes,
+          date: finalDate,
+          asalFoto: 'Gallery',
+          index: i.toString(),
+        );
+        
+        return file != null ? await compressToTarget(file) : null;
+      }));
+      
+      processedFiles.addAll(results.whereType<File>());
+    }
+    
+    return processedFiles;
   }
 
   Future<List<File>?> pickImageGallery() async{
@@ -90,28 +118,7 @@ class SingleCameraRiverpod extends StateNotifier<bool> implements InterfaceSingl
 
       if (images.isEmpty) return null;
 
-      List<File> results = [];
-
-      for (var image in images) {
-        final exifDate = await getImageDateFromFile(image.path);
-        final finalDate = exifDate ?? DateTime.now();
-
-        final bytes = await image.readAsBytes();
-        final codec = await ui.instantiateImageCodec(bytes);
-        final frame = await codec.getNextFrame();
-
-        File? file = await addDateToImage(
-          image: frame.image,
-          date: finalDate,
-          asalFoto: 'Gallery',
-        );
-        if (file == null) continue;
-
-        file = await compressToTarget(file);
-        results.add(file!);
-      }
-
-      return results;
+      return await processImagesInChunks(images);
     } catch (e) {
       debugPrint("Image pick error: $e");
       return null;

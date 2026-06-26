@@ -2,7 +2,7 @@
 
 import 'package:intl/intl.dart';
 
-DateFormat formatDateAll = DateFormat('EEEE, dd MMM yyyy HH:mm:ss', 'id');
+DateFormat formatDateAll = DateFormat('EEEE, dd MMM yyyy HH:mm:ss.SSS (z)', 'id');
 DateFormat formatDateNormal = DateFormat('dd MMMM yyyy', 'id');
 DateFormat formatDateShort = DateFormat('dd-MM-yy', 'id');
 DateFormat formatDateShort2 = DateFormat('dd-MM-yyyy', 'id');

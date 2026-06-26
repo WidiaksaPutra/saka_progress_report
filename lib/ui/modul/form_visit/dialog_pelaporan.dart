@@ -85,10 +85,15 @@ void dialogPelaporan({
 
           useEffect((){
             if(_statusDialog.value == 0){
-              if(validasiGambarLaporan(
-              reportImages: reportImages)){
-                ref.read(gambarLaporanError.notifier).state = reportImages.isEmpty;
-                _statusDialog.value = 1;
+              if(validasiGambarLaporan(reportImages: reportImages) || reportImages.length > 10){
+                Future.microtask(() async{
+                  if(reportImages.length > 10){
+                    _statusDialog.value = 10;
+                  }else{                    
+                    ref.read(gambarLaporanError.notifier).state = reportImages.isEmpty;
+                    _statusDialog.value = 1;
+                  }
+                });
               }else{
                 Future.microtask(() {
                   ref.read(gambarLaporanError.notifier).state = false;
@@ -169,7 +174,8 @@ void dialogPelaporan({
                 (_statusDialog.value == 0)
                 ? 'assets/animations/loading_big.json'
                 : (_statusDialog.value == 1 || _statusDialog.value == 5 || _statusDialog.value == 6
-                || _statusDialog.value == 7 || _statusDialog.value == 8 || _statusDialog.value == 9)
+                || _statusDialog.value == 7 || _statusDialog.value == 8 || _statusDialog.value == 9
+                || _statusDialog.value == 10)
                   ? 'assets/animations/peringatan_lottie.json'
                   : (_statusDialog.value == 2)
                     ?'assets/animations/check_lottie.json'
@@ -197,6 +203,8 @@ void dialogPelaporan({
                 Text("aplikasi dalam mode offline, data akan tersimpan dalam penyimpanan local...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor,), textAlign: TextAlign.center,),
               ]else if(_statusDialog.value == 9)...[
                 Text("apakah anda yakin, akan melakukan pengiriman data...?", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor,), textAlign: TextAlign.center,),
+              ]else if(_statusDialog.value == 10)...[
+                Text("jumlah gambar lebih dari sepuluh, form tidak dapat di submit...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor,), textAlign: TextAlign.center,)
               ],
 
               Row(

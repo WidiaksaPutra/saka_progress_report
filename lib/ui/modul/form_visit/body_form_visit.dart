@@ -7,7 +7,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
 import 'package:sales_progress_report/riverpod/camera_riverpod/single_camera_riverpod/single_camera_riverpod.dart';
 import 'package:sales_progress_report/riverpod/core_control/util/dialog_basic.dart';
@@ -334,7 +333,7 @@ class BodyFormReport extends HookConsumerWidget{
           SizedBox(height: 10.h),
           GambarForm(
             title: "Foto Progress",
-            jumlahGambar: 6,
+            jumlahGambar: 10,
             listGambarPath: _listGambarLaporanPath,
             onTapTambah: (){
               FocusManager.instance.primaryFocus?.unfocus();

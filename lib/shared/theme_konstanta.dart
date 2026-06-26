@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 
 final getItInstance = GetIt.instance;
 //sna
-const String versiAplikasi = "1.0.2";
+const String versiAplikasi = "1.0.3";
 const String base_logo = "logo_spr";
 
 //mdi

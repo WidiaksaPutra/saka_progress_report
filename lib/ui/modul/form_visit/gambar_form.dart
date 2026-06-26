@@ -60,15 +60,14 @@ class GambarForm extends StatelessWidget {
             ],
           ],
         ),
-        Visibility(
-          visible: gambarError,
-          child: Column(
-            children: <Widget>[
-              SizedBox(height: 5.h),
-              FormErrors(errors: kGambarNullError, fontSize: 12.sp, color: kRedColor),
-            ],
-          )
-        ),
+        if(gambarError == true)...[
+          SizedBox(height: 5.h),
+          FormErrors(errors: kGambarNullError, fontSize: 12.sp, color: kRedColor),
+        ],
+        if(listGambarPath.value.length > 10)...[
+          SizedBox(height: 5.h),
+          FormErrors(errors: "jumlah gambar lebih dari sepuluh, form tidak dapat di submit.", fontSize: 12.sp, color: kRedColor),
+        ]
       ],
     );
   }

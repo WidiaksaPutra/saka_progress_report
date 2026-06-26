@@ -26,6 +26,7 @@ class HiveBoxes {
   static Future<Box<DropdownListProjectProgressReportHive>> get dropdownListProjectProgressReportBox => _openBox<DropdownListProjectProgressReportHive>('dropdown_list_project_progress_report');
   static Future<Box<List<String>>> get listGambarFormLaporanBox => _openBox<List<String>>('list_gambar_form_laporan');
   static Future<Box<String>> get textFormLaporanBox => _openBox<String>('text_form_laporan');
+  static Future<Box<String>> get accessTokenBox => _openBox<String>('access_token');
 }
 
 final usernameBox = HiveBoxes.usernameBox;
@@ -36,3 +37,4 @@ final dropdownListProjectProgressReportBox = HiveBoxes.dropdownListProjectProgre
 final dropdownListTypeProgressReportBox = HiveBoxes.dropdownListTypeProgressReportBox;
 final listGambarFormLaporanBox = HiveBoxes.listGambarFormLaporanBox;
 final textFormLaporanBox = HiveBoxes.textFormLaporanBox;
+final accessTokenBox = HiveBoxes.accessTokenBox;

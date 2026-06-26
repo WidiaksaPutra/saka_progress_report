@@ -44,7 +44,7 @@ class SubmitLaporan extends HookConsumerWidget {
             type: type,
             title: title.text,
           );
-        }
+        } 
       },
       textButton: textButton,
     );
