@@ -1,10 +1,6 @@
 // ignore_for_file: constant_identifier_names
-
-import 'package:get_it/get_it.dart';
-
-final getItInstance = GetIt.instance;
 //sna
-const String versiAplikasi = "1.0.3";
+const String versiAplikasi = "1.0.5";
 const String base_logo = "logo_spr";
 
 //mdi
@@ -110,7 +106,6 @@ const String snackBarFormSurveyGagal2 = "Form survey gagal di simpan...";
 const String snackBarUpdateAplikasiTrue = "Aplikasi terupdate ke versi $versiAplikasi...";
 
 const String snackBarError500 = "(500) Maaf, terjadi kesalahan pada api kami. Kami sedang berusaha memperbaikinya. Silakan coba lagi nanti...";
-const String deviceIdProblem = "Maaf, terdapat problem pada device id, silahkan screenshot pesan ini, dan hubungin tim IT...";
 
 const String gpsProblemListen = "Maaf, terdapat gangguan pada GPS, silahkan matikan lokasi sejenak dan hidupkan kembali lokasi...";
 const String gpsProblem = "Maaf, lokasi anda tidak aktif, silahkan hidupkan lokasi...";

@@ -20,7 +20,7 @@ class LoginApi implements InterfaceLogin{
     required String password,
   }) async {
     try {
-      print("testing login 3");
+      print("testing login api 1 request start username=$username");
       final responsBody = await BASICAPI.client.post(Uri.parse(BASICAPI.urlLogin),
         headers: <String, String> {
           'Content-Type': 'application/json; charset=UTF-8',
@@ -31,40 +31,53 @@ class LoginApi implements InterfaceLogin{
           "username": username,
           "password": password,
         }),
-      ).timeout(const Duration(minutes: 3));
+      ).timeout(const Duration(seconds: 30));
+      print("testing login api 2 response received status=${responsBody.statusCode}");
       final _jsonData = responsBody.body;
+      print("testing login api 3 response body received");
       
       final _loginRespons = loginModelFromJson(_jsonData);
+      print("testing login api 4 json parsed");
       
       final _meta = _loginRespons.meta;
       final _data = _loginRespons.data;
       // print("testing login 3 ${_meta?.code} ${_meta?.message} $username $password");
-      print("testing login 4 $_data ${_meta?.code}");
+      print("testing login api 5 data=$_data metaCode=${_meta?.code}");
       if(_meta == null || _data == null || _meta.code != 200){
+        print("testing login api 6 meta/data invalid");
         throw ExcaptionLogin(
           statusCode: _meta?.code.toString() ?? '1000',
           statusMessage: _meta?.message.toString() ?? 'data null, tolong login ulang',
         );
       }
 
+      print("testing login api 7 clear token box start");
       await (await accessTokenBox).clear();
+      print("testing login api 8 put access token start");
       await (await accessTokenBox).put("access_token", _loginRespons.data!.token.toString());
+      print("testing login api 9 access token stored");
       final decodedJwt = JWT.verify((await accessTokenBox).get('access_token')!, SecretKey(screatKey));
+      print("testing login api 10 jwt verified exp=${decodedJwt.payload['exp']}");
       await (await accessTokenBox).put("exp_token", decodedJwt.payload['exp'].toString());
+      print("testing login api 11 exp token stored");
       
+      print("testing login api 12 return result login success");
       return ResultLogin(
         token: _data.token.toString(),
         endPoin1: _data.endpointPermissions![0],
         endPoin2: _data.endpointPermissions![1],
       );
     } on TimeoutException {
+      print("testing login api 13 timeout exception");
       throw ExcaptionLogin(
         statusCode: '408',
         statusMessage: 'Koneksi timeout...',
       );
     } on ExcaptionLogin {
+      print("testing login api 14 rethrow excaptionlogin");
       rethrow;
     } catch (e) {
+      print("testing login api 15 unexpected error $e");
       throw ExcaptionLogin(
         statusCode: '1000',
         statusMessage: e.toString(),

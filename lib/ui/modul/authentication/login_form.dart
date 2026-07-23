@@ -212,8 +212,20 @@ class LoginForm extends HookWidget {
                 sizeFont: 20,
                 isLoading: _loadingLogin.value,
                 onClicked: () async{
-                  Future.delayed(Duration(seconds: 8),(){
-                    if(_connectionDevice.value == false && _loadingLogin.value == true){
+                  print("testing login ui 1 clicked");
+                  if (_loadingLogin.value == true) {
+                    print("testing login ui 2 blocked because already loading");
+                    return;
+                  }
+
+                  if (_formKey.currentState!.validate()) {
+                    print("testing login ui 3 form validated");
+                    _loadingLogin.value = true;
+                    FocusScope.of(context).unfocus();
+
+                    if (_connectionDevice.value == false) {
+                      print("testing login ui 4 connection device false");
+                      _loadingLogin.value = false;
                       DialogBasic().voidDialogBasic(
                         padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
                         borderRadius: BorderRadius.circular(10.r),
@@ -228,109 +240,36 @@ class LoginForm extends HookWidget {
                           textButton: 'Ok',
                           onTap: () {
                             Navigator.of(context).pop();
-                            _loadingLogin.value = false;
                           },
                         ),
                       );
+                      return;
                     }
-                  });
-                  
-                  if(_loadingLogin.value == true){
-                    DialogBasic().voidDialogBasic(
-                      padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
-                      borderRadius: BorderRadius.circular(10.r),
-                      color: kWhiteColor,
-                      context: context,
-                      CloseIconStatus: false,
-                      barrierDismissible: false,
-                      autoClose: false,
-                      contentDialog: ComponenContentDialog_ImageAndTitleTextAndButtonText(
-                        image: 'assets/animations/loading_big.json',
-                        text: Text("mohon tunggu kurang lebih 60 detik...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
-                        textButton: 'Close',
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          _loadingLogin.value = false;
-                        },
-                      ),
-                    );
-                    Future.delayed(Duration(seconds: 10),(){
-                      DialogBasic().voidDialogBasic(
-                        padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
-                        borderRadius: BorderRadius.circular(10.r),
-                        color:kWhiteColor,
-                        context: context, 
-                        CloseIconStatus: false,
-                        barrierDismissible: false,
-                        autoClose: true,
-                        contentDialog: ComponenContentDialog_ImageAndTitleText(
-                          image: 'assets/animations/peringatan_lottie.json', 
-                          text: Text("maaf, proses login terlalu lama, tolong mengulangi login kembali...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
-                        ),
-                      );
-                      _loadingLogin.value = false;
-                      Future.delayed(const Duration(milliseconds: 6000),(){
-                        Navigator.of(context).popUntil((route) => route.isFirst);
-                        FlutterExitApp.exitApp();
-                      });
-                    });
-                  }
-                  if(_loadingLogin.value == false){
-                    _loadingLogin.value = true;
-                    if (_formKey.currentState!.validate()) {
-                      await _formLogin.loginData(
+
+                    int _statusDialog = 2;
+                    String _messageDialog = 'login gagal';
+
+                    try {
+                      print("testing login ui 5 call loginData");
+                      final loginResult = await _formLogin.loginData(
                         username: usernameController.text,
                         password: passwordController.text,
-                        connection: _isFilterStatusConnection,
+                        connection: _connectionDevice.value,
                       );
-                      late int _statusDialog = ref.watch(formLoginRiverpod.select((state) => state.statusDialog));
-                      late String _messageDialog = ref.watch(formLoginRiverpod.select((state) => state.message));
-                      await Future.delayed(Duration(milliseconds: 1000),(){
-                        FocusScope.of(context).unfocus();
-                        if(_statusDialog == 1){
-                          DialogBasic().voidDialogBasic(
-                            padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
-                            borderRadius: BorderRadius.circular(10.r),
-                            color: kWhiteColor,
-                            context: context, 
-                            CloseIconStatus: false,
-                            barrierDismissible: false,
-                            autoClose: true,
-                            navigationAfter: true,
-                            routeNameGo: RouteName.menuPageConnect,
-                            extra: {
-                              'select': 0,
-                              'refresh': DateTime.now().millisecondsSinceEpoch,
-                            },
-                            contentDialog: ComponenContentDialog_ImageAndTitleText(
-                              image: 'assets/animations/check_lottie.json', 
-                              text: Text(snackBarLoginBerhasil, style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)), 
-                            ),
-                          );
-                        }else{
-                          DialogBasic().voidDialogBasic(
-                            padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
-                            borderRadius: BorderRadius.circular(10.r),
-                            color: kWhiteColor,
-                            context: context, 
-                            CloseIconStatus: false,
-                            barrierDismissible: false,
-                            autoClose: false,
-                            contentDialog: ComponenContentDialog_ImageAndTitleTextAndButtonText(
-                              primaryColor: kRedColor,
-                              image: 'assets/animations/peringatan_lottie.json', 
-                              text: Text(_messageDialog,
-                              style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
-                              textButton: 'Ok',
-                              onTap: (){
-                                _loadingLogin.value = false;
-                                Navigator.of(context).pop();
-                              } 
-                            ),
-                          );
-                        }
-                      });
-                    }else{
+                      print("testing login ui 6 loginData returned statusDialog=${loginResult.statusDialog} message=${loginResult.message} statusCode=${loginResult.statusCode}");
+                      _statusDialog = loginResult.statusDialog;
+                      _messageDialog = loginResult.message;
+                    } catch (e) {
+                      print("testing login ui 7 catch error $e");
+                      _statusDialog = 2;
+                      _messageDialog = 'login gagal';
+                    } finally {
+                      print("testing login ui 8 loading false");
+                      _loadingLogin.value = false;
+                    }
+
+                    if(_statusDialog == 1){
+                      print("testing login ui 9 success dialog");
                       DialogBasic().voidDialogBasic(
                         padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
                         borderRadius: BorderRadius.circular(10.r),
@@ -339,17 +278,55 @@ class LoginForm extends HookWidget {
                         CloseIconStatus: false,
                         barrierDismissible: false,
                         autoClose: true,
+                        navigationAfter: true,
+                        routeNameGo: RouteName.menuPageConnect,
+                        extra: {
+                          'select': 0,
+                          'refresh': DateTime.now().millisecondsSinceEpoch,
+                        },
                         contentDialog: ComponenContentDialog_ImageAndTitleText(
-                          image: 'assets/animations/peringatan_lottie.json', 
-                          text: Text("maaf, proses login harus online dengan baik...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
+                          image: 'assets/animations/check_lottie.json', 
+                          text: Text(snackBarLoginBerhasil, style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)), 
                         ),
                       );
-                      _loadingLogin.value = false;
-                      Future.delayed(Duration(milliseconds: 6000),(){
-                        Navigator.of(context).popUntil((route) => route.isFirst);
-                        FlutterExitApp.exitApp();
-                      });
+                    }else{
+                      print("testing login ui 10 failed dialog message=$_messageDialog");
+                      DialogBasic().voidDialogBasic(
+                        padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
+                        borderRadius: BorderRadius.circular(10.r),
+                        color: kWhiteColor,
+                        context: context, 
+                        CloseIconStatus: false,
+                        barrierDismissible: false,
+                        autoClose: false,
+                        contentDialog: ComponenContentDialog_ImageAndTitleTextAndButtonText(
+                          primaryColor: kRedColor,
+                          image: 'assets/animations/peringatan_lottie.json', 
+                          text: Text(_messageDialog,
+                          style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
+                          textButton: 'Ok',
+                          onTap: (){
+                            Navigator.of(context).pop();
+                          } 
+                        ),
+                      );
                     }
+                  }else{
+                    print("testing login ui 11 form invalid");
+                    DialogBasic().voidDialogBasic(
+                      padding: EdgeInsets.only(left: 30.w, right: 30.w, bottom: 30.h),
+                      borderRadius: BorderRadius.circular(10.r),
+                      color: kWhiteColor,
+                      context: context, 
+                      CloseIconStatus: false,
+                      barrierDismissible: false,
+                      autoClose: true,
+                      contentDialog: ComponenContentDialog_ImageAndTitleText(
+                        image: 'assets/animations/peringatan_lottie.json', 
+                        text: Text("maaf, proses login harus online dengan baik...", style: TextStyle(fontWeight: regular, fontSize: defaultFont14, color: kGreyColor)),
+                      ),
+                    );
+                    _loadingLogin.value = false;
                   }
                 }, 
                 textButton: 'Login',

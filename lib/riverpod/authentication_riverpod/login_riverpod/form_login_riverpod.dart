@@ -24,39 +24,115 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
   FormLoginRiverpod(this.ref, this.serviceLogin) : super(FormLoginRiverpodState(statusDialog: 0, message: '', statusCode: ''));
 
   @override
-  Future<void> loginData({
+  Future<FormLoginRiverpodState> loginData({
     required String username,
     required String password,
     required bool connection,
   }) async{
+    print("LOGIN_FLOW start username=$username connection=$connection");
     if (username != ""
       && password != ""
       && connection == true) {
       try{
+        print("testing login riverpod 1 request api start");
         final _loginProses = await serviceLogin.loginUser(
           username: username,
           password: password,
         );
-        print("testing login rev 200");
-        await (await dropdownListTypeProgressReportBox).clear();
+        print("testing login riverpod 2 request api success token=${_loginProses.token}");
 
-        await ref.read(sessionNotifierProvider.notifier).dataToken(
-          _loginProses.token,
-          _loginProses.endPoin1,
-          _loginProses.endPoin2,
+        state = state.copyWith(statusDialog: 1, message: 'success', statusCode: '200');
+        print("testing login riverpod 3 state success set");
+
+        ref.read(logRiverpod.notifier).logData(
+          username: username,
+          module: "authentication",
+          transactionType: "LOGIN",
+          actionDetails: "login berhasil",
+          status: "1",
+          tableName: "login",
+        );
+        print("testing login riverpod 4 logData success requested");
+
+        try {
+          print("testing login riverpod 5 clear dropdown start");
+          await (await dropdownListTypeProgressReportBox).clear();
+          print("testing login riverpod 6 clear dropdown done");
+        } catch (e) {
+          print("testing login riverpod 7 clear dropdown failed $e");
+        }
+
+        try {
+          print("testing login riverpod 8 save token start");
+          await ref.read(sessionNotifierProvider.notifier).dataToken(
+            _loginProses.token,
+            _loginProses.endPoin1,
+            _loginProses.endPoin2,
+          );
+          print("testing login riverpod 9 save token done");
+        } catch (e) {
+          print("testing login riverpod 10 save token failed $e");
+        }
+
+        try {
+          print("testing login riverpod 11 save username password start");
+          await (await usernameBox).put('username', username);
+          await (await passwordBox).put('password', password);
+          print("testing login riverpod 12 save username password done");
+        } catch (e) {
+          print("testing login riverpod 13 save username password failed $e");
+        }
+
+        try {
+          print("testing login riverpod 14 save mode_online start");
+          await (await modeOnlineBox).put('mode_online', true);
+          print("testing login riverpod 15 save mode_online done");
+        } catch (e) {
+          print("testing login riverpod 16 save mode_online failed $e");
+        }
+
+        try {
+          print("testing login riverpod 17 preload start");
+          ref.read(loginInitProvider.future).catchError((e) {
+            print("testing login riverpod 18 preload failed $e");
+          });
+        } catch (e) {
+          print("testing login riverpod 19 preload dispatch failed $e");
+        }
+
+        print("testing login riverpod 20 end success");
+        return state;
+      }on ExcaptionLogin catch (e) {
+        print("testing login riverpod 21 api failed code=${e.statusCode} message=${e.statusMessage}");
+        ref.read(logRiverpod.notifier).logData(
+          username: username,
+          module: "authentication",
+          transactionType: "LOGIN",
+          actionDetails: "login gagal ${e.statusCode} ${e.statusMessage}",
+          status: "0",
+          tableName: "login",
         );
 
-        await (await usernameBox).put('username', username);
-        await (await passwordBox).put('password', password);
-        
-        await (await modeOnlineBox).put('mode_online', true);
-        await ref.read(loginInitProvider);
-        state = state.copyWith(statusDialog: 1, message: 'success', statusCode: '200');
-      }on ExcaptionLogin catch (e) {
-        state = state.copyWith(statusDialog: 2, message: (e.statusCode == '1000') ? 'tolong priksa koneksi internet anda, dan informasikan kepada tim IT...' : e.statusMessage, statusCode: e.statusCode);
+        state = state.copyWith(statusDialog: 2, message: 'login gagal', statusCode: e.statusCode);
+        return state;
+      } catch (e) {
+        print("testing login riverpod 22 unexpected failed $e");
+        ref.read(logRiverpod.notifier).logData(
+          username: username,
+          module: "authentication",
+          transactionType: "LOGIN",
+          actionDetails: "login gagal unknown $e",
+          status: "0",
+          tableName: "login",
+        );
+
+        state = state.copyWith(statusDialog: 2, message: 'login gagal', statusCode: '1000');
+        return state;
       }
     }else {
+      print("testing login riverpod 23 invalid input or connection");
       state = state.copyWith(statusDialog: 2, message: 'isi username dan password dengan benar...', statusCode: '403');
+      return state;
     }
   }
 }

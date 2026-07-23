@@ -14,7 +14,8 @@ class GambarForm extends StatelessWidget {
   final voidFunction onTapTambah;
   final Widget widgetHapusGambar;
   final bool gambarError;
-  const GambarForm({super.key,
+  const GambarForm({
+    super.key,
     required this.title,
     required this.jumlahGambar,
     required this.listGambarPath,
@@ -28,10 +29,11 @@ class GambarForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500)),
+        Text(title,
+            style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500)),
         Row(
           children: [
-            if(listGambarPath.value.length < jumlahGambar)...[
+            if (listGambarPath.value.length < jumlahGambar) ...[
               GestureDetector(
                 onTap: onTapTambah,
                 child: Container(
@@ -41,32 +43,39 @@ class GambarForm extends StatelessWidget {
                     horizontal: 40.0.w,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5.r),
-                    border: Border.all(
-                      color: kGreyColor,
-                    )
+                      borderRadius: BorderRadius.circular(5.r),
+                      border: Border.all(
+                        color: kGreyColor,
+                      )),
+                  child: const Icon(
+                    Icons.add,
+                    color: kPrimaryColor,
                   ),
-                  child: const Icon(Icons.add, color: kPrimaryColor,),
                 ),
               ),
             ],
-            if(listGambarPath.value.isNotEmpty)...[
+            if (listGambarPath.value.isNotEmpty) ...[
               Flexible(
                 child: SizedBox(
-                  height: 113.h,
+                  height: 136.h,
                   child: widgetHapusGambar,
                 ),
               ),
             ],
           ],
         ),
-        if(gambarError == true)...[
+        if (gambarError == true) ...[
           SizedBox(height: 5.h),
-          FormErrors(errors: kGambarNullError, fontSize: 12.sp, color: kRedColor),
+          FormErrors(
+              errors: kGambarNullError, fontSize: 12.sp, color: kRedColor),
         ],
-        if(listGambarPath.value.length > 10)...[
+        if (listGambarPath.value.length > 10) ...[
           SizedBox(height: 5.h),
-          FormErrors(errors: "jumlah gambar lebih dari sepuluh, form tidak dapat di submit.", fontSize: 12.sp, color: kRedColor),
+          FormErrors(
+              errors:
+                  "jumlah gambar lebih dari sepuluh, form tidak dapat di submit.",
+              fontSize: 12.sp,
+              color: kRedColor),
         ]
       ],
     );

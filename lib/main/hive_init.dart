@@ -46,7 +46,6 @@ class HiveService with WidgetsBindingObserver {
       _openBoxSafe<String>('username'),
       _openBoxSafe<String>('password'),
       _openBoxSafe<bool>('mode_online'),
-      _openBoxSafe<String>('device_id'),
     ];
     await Future.wait(essential);
   }
