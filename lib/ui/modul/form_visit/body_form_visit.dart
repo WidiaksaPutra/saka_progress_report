@@ -33,6 +33,7 @@ final gambarLaporanError = StateProvider.autoDispose<bool>((ref) => false);
 final textFormLaporan = StateProvider.autoDispose<Box<String>?>((ref) => null);
 
 final typePelaporan = StateProvider.autoDispose<String?>((ref) => null);
+final typePelaporanError = StateProvider.autoDispose<bool>((ref) => false);
 final projectInputTypePelaporan =
     StateProvider.autoDispose<String?>((ref) => null);
 final projectPelaporan = StateProvider.autoDispose<String?>((ref) => null);
@@ -40,6 +41,8 @@ final idProjectPelaporan = StateProvider.autoDispose<String?>((ref) => null);
 
 final enableSearchTypePelaporan =
     StateProvider.autoDispose<bool>((ref) => true);
+final laporanProgressError =
+    StateProvider.autoDispose<bool>((ref) => false);
 
 class BodyFormReport extends HookConsumerWidget {
   BodyFormReport({super.key});
@@ -56,6 +59,7 @@ class BodyFormReport extends HookConsumerWidget {
     final _loadingToMap = useState<bool>(false);
 
     final _typePelaporan = ref.watch(typePelaporan.select((state) => state));
+    final _typePelaporanError = ref.watch(typePelaporanError);
     final _type = useState<String?>(_typePelaporan);
     final _projectInputTypePelaporan =
         ref.watch(projectInputTypePelaporan.select((state) => state));
@@ -63,14 +67,12 @@ class BodyFormReport extends HookConsumerWidget {
     final _projectPelaporan = useState<String?>(null);
     final _project = useState<String?>(null);
     final _idProjectPelaporan = useState<String?>(null);
-
     final _gambarLaporanError =
         ref.watch(gambarLaporanError.select((state) => state));
     final _dataTokoConnectSna =
         ref.watch(dataTokoConnectSna.select((state) => state));
 
     final _projectProgressError = useState<bool>(false);
-    final _laporanProgressError = useState<bool>(false);
     final _responsTokoSnaError = useState<bool>(false);
     final _kondisiKunjunganSaaError = useState<bool>(false);
     final _responsTokoSaaError = useState<bool>(false);
@@ -363,24 +365,24 @@ class BodyFormReport extends HookConsumerWidget {
             keyboardType: TextInputType.multiline,
             hintText: "Laporan Progress",
             maxLines: 5,
-            onChanged: (value) {
-              if (value.isEmpty) {
-                _laporanProgressError.value = true;
-              } else {
-                _laporanProgressError.value = false;
-                _laporanProgressBack.value = false;
-              }
-              return null;
-            },
-            validator: (value) {
-              if (value!.isEmpty) {
-                _laporanProgressError.value = true;
-              }
-              return null;
-            },
+              onChanged: (value) {
+                if (value.isEmpty) {
+                  ref.read(laporanProgressError.notifier).state = true;
+                } else {
+                  ref.read(laporanProgressError.notifier).state = false;
+                  _laporanProgressBack.value = false;
+                }
+                return null;
+              },
+              validator: (value) {
+                if (value!.isEmpty) {
+                  ref.read(laporanProgressError.notifier).state = true;
+                }
+                return null;
+              },
           ),
           Visibility(
-              visible: _laporanProgressError.value,
+              visible: ref.watch(laporanProgressError),
               child: Column(
                 children: <Widget>[
                   SizedBox(height: 5.h),
@@ -485,7 +487,6 @@ class BodyFormReport extends HookConsumerWidget {
             widgetHapusGambar: ValueListenableBuilder<List<String>>(
               valueListenable: _listGambarLaporanPath,
               builder: (context2, pathList, _) {
-                FocusManager.instance.primaryFocus?.unfocus();
                 if (pathList.isEmpty) {
                   return Text('Belum ada gambar');
                 }
@@ -609,6 +610,17 @@ class BodyFormReport extends HookConsumerWidget {
                       ],
                     ],
                   ),
+                  if (_typePelaporanError) ...[
+                    SizedBox(height: 5.h),
+                    Text(
+                      "Harap pilih type pelaporan terlebih dahulu.",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: kRedColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                   if (_projectPelaporan.value != null) ...[
                     if (_projectInputType.value == 'select' ||
                         _projectInputType.value == 'text') ...[
@@ -628,7 +640,7 @@ class BodyFormReport extends HookConsumerWidget {
                     SizedBox(height: 20.h),
                     ComponenCardBorderAlert(
                       textAlert:
-                          "pilih type pelaporan dan lengkapi laporan, agar dapat melakukan Submit...",
+                          "Pilih type pelaporan terlebih dahulu agar form dapat dimuat dengan benar.",
                     ),
                   ],
                 ],

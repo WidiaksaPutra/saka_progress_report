@@ -33,7 +33,7 @@ class DropdownProjectProgress extends HookConsumerWidget {
           if(_jenisProject.value.isNotEmpty){
             _jenisProject.value = [];
           }
-          
+
           for(var data in _dropdownProgressReport){
             if(data.type == _type){
               _jenisProject.value = [
@@ -51,12 +51,17 @@ class DropdownProjectProgress extends HookConsumerWidget {
       required String value,
     }) async{
       List _data = value.split("_");
+      final String _selectedProject = _data[1].toString().trim();
+      final String _selectedId = _data[2].toString().trim();
+      print(
+        "testing data dropdrown project project_select raw=$value parsed_project=$_selectedProject parsed_id=$_selectedId type=$_type",
+      );
       ref.read(projectPelaporan.notifier).state = null;
       ref.read(idProjectPelaporan.notifier).state = null;
       _jenisProject.value = [];
       
-      ref.read(projectPelaporan.notifier).state = _data[1];
-      ref.read(idProjectPelaporan.notifier).state = _data[2];
+      ref.read(projectPelaporan.notifier).state = _selectedProject;
+      ref.read(idProjectPelaporan.notifier).state = _selectedId;
     },[]);
 
     return ComponenDropdownForm2_1(

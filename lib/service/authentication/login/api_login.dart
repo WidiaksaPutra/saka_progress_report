@@ -45,6 +45,7 @@ class LoginApi implements InterfaceLogin{
       print("testing login api 5 data=$_data metaCode=${_meta?.code}");
       if(_meta == null || _data == null || _meta.code != 200){
         print("testing login api 6 meta/data invalid");
+        print("testing login reason=meta/data login tidak valid code=${_meta?.code} message=${_meta?.message}");
         throw ExcaptionLogin(
           statusCode: _meta?.code.toString() ?? '1000',
           statusMessage: _meta?.message.toString() ?? 'data null, tolong login ulang',
@@ -55,7 +56,7 @@ class LoginApi implements InterfaceLogin{
       await (await accessTokenBox).clear();
       print("testing login api 8 put access token start");
       await (await accessTokenBox).put("access_token", _loginRespons.data!.token.toString());
-      print("testing login api 9 access token stored");
+      print("testing data token ${_loginRespons.data!.token}");
       final decodedJwt = JWT.verify((await accessTokenBox).get('access_token')!, SecretKey(screatKey));
       print("testing login api 10 jwt verified exp=${decodedJwt.payload['exp']}");
       await (await accessTokenBox).put("exp_token", decodedJwt.payload['exp'].toString());
@@ -69,6 +70,7 @@ class LoginApi implements InterfaceLogin{
       );
     } on TimeoutException {
       print("testing login api 13 timeout exception");
+      print("testing login reason=request login timeout");
       throw ExcaptionLogin(
         statusCode: '408',
         statusMessage: 'Koneksi timeout...',
@@ -78,6 +80,7 @@ class LoginApi implements InterfaceLogin{
       rethrow;
     } catch (e) {
       print("testing login api 15 unexpected error $e");
+      print("testing login reason=api login unexpected error $e");
       throw ExcaptionLogin(
         statusCode: '1000',
         statusMessage: e.toString(),

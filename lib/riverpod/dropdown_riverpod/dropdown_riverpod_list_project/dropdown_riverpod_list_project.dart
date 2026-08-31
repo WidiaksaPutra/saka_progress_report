@@ -8,7 +8,7 @@ import 'package:sales_progress_report/service/dropdown/dropdown_list_project_pro
 import 'package:sales_progress_report/service/dropdown/dropdown_list_project_progress_report/interface_dropdown_list_project_progress_report.dart';
 import 'package:sales_progress_report/shared/theme_hive.dart';
 
-final dropdownRiverpodListProjectProgressReport = StateNotifierProvider.autoDispose<DropdownRiverpodListProject, DropdownRiverpodListProjectState>((ref) {
+final dropdownRiverpodListProjectProgressReport = StateNotifierProvider<DropdownRiverpodListProject, DropdownRiverpodListProjectState>((ref) {
   final serviceDropdownProgressReport = ref.read(injectionDropdownProjectProjectProgressReport);
   final _tokenLocalStorage = ref.read(globalLocalStorage);
   return DropdownRiverpodListProject(serviceDropdownProgressReport, _tokenLocalStorage);
@@ -24,9 +24,11 @@ class DropdownRiverpodListProject extends StateNotifier<DropdownRiverpodListProj
   @override
   Future<void> dropdownListProjectProgressReport({required String type}) async{
     try{
-      print("testing data $type");
+      print("testing data dropdrown project riverpod start type=$type");
       final Map<String, String?> _global = await _tokenLocalStorage.get();
       _dataDropdown = await _serviceDropdownListProjectProgressReport.dropdownListProjectProgressReport(token: _global['token']!, type: type);
+      final box = await dropdownListProjectProgressReportBox;
+      print("testing data dropdrown project riverpod response code=${_dataDropdown['code']} type=$type count=${(_dataDropdown['data'] as List?)?.length ?? 0}");
       if(_dataDropdown['code'] == 200 && _dataDropdown['data'] != []){
         for(int i = 0; i < _dataDropdown['data'].length; i++){
           late DropdownListProjectProgressReportHive _dropdownListProjectProgressReportHive;          
@@ -36,21 +38,24 @@ class DropdownRiverpodListProject extends StateNotifier<DropdownRiverpodListProj
             type: type,
             label: _progressReport.label.toString(),
           );
-          await (await dropdownListProjectProgressReportBox).add(_dropdownListProjectProgressReportHive);
+          await box.add(_dropdownListProjectProgressReportHive);
         }
+        print("testing data dropdrown project riverpod hive_count=${box.values.length} type=$type");
         state = state.copyWith(
-          statusCode: _dataDropdown['code'],
-          message: _dataDropdown['message'],
-          data: (await dropdownListProjectProgressReportBox).values.toList(),
+          statusCode: _dataDropdown['code'].toString(),
+          message: _dataDropdown['message'].toString(),
+          data: box.values.toList(),
         );
+        print("testing data dropdrown project riverpod state_count=${state.data.length}");
       }else{
         state = state.copyWith(
-          statusCode: _dataDropdown['code'],
-          message: _dataDropdown['message'],
+          statusCode: _dataDropdown['code'].toString(),
+          message: _dataDropdown['message'].toString(),
           data: [],
         );
       }
     }catch(e){
+      print("testing data dropdrown project riverpod catch=$e");
       state = state.copyWith(statusCode: '999', message: '$e', data: []);
     }
   }

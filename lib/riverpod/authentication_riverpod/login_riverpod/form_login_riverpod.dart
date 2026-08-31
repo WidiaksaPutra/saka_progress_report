@@ -54,10 +54,20 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
         );
         print("testing login riverpod 4 logData success requested");
 
+        final typeBox = await dropdownListTypeProgressReportBox;
+        final projectBox = await dropdownListProjectProgressReportBox;
+        final bool shouldBlockForDropdownInit =
+            typeBox.values.isEmpty || projectBox.values.isEmpty;
+        print(
+            "testing login riverpod 4a dropdown_init_required=$shouldBlockForDropdownInit type_count=${typeBox.values.length} project_count=${projectBox.values.length}");
+
         try {
-          print("testing login riverpod 5 clear dropdown start");
-          await (await dropdownListTypeProgressReportBox).clear();
-          print("testing login riverpod 6 clear dropdown done");
+          if (shouldBlockForDropdownInit) {
+            print("testing login riverpod 5 clear dropdown start");
+            await typeBox.clear();
+            await projectBox.clear();
+            print("testing login riverpod 6 clear dropdown done");
+          }
         } catch (e) {
           print("testing login riverpod 7 clear dropdown failed $e");
         }
@@ -93,9 +103,14 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
 
         try {
           print("testing login riverpod 17 preload start");
-          ref.read(loginInitProvider.future).catchError((e) {
-            print("testing login riverpod 18 preload failed $e");
-          });
+          if (shouldBlockForDropdownInit) {
+            await ref.read(loginInitProvider.future);
+            print("testing login riverpod 18 preload awaited done");
+          } else {
+            unawaited(ref.read(loginInitProvider.future).catchError((e) {
+              print("testing login riverpod 18 preload failed $e");
+            }));
+          }
         } catch (e) {
           print("testing login riverpod 19 preload dispatch failed $e");
         }
@@ -104,6 +119,7 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
         return state;
       }on ExcaptionLogin catch (e) {
         print("testing login riverpod 21 api failed code=${e.statusCode} message=${e.statusMessage}");
+        print("testing login reason=api login gagal code=${e.statusCode} message=${e.statusMessage}");
         ref.read(logRiverpod.notifier).logData(
           username: username,
           module: "authentication",
@@ -113,10 +129,15 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
           tableName: "login",
         );
 
-        state = state.copyWith(statusDialog: 2, message: 'login gagal', statusCode: e.statusCode);
+        state = state.copyWith(
+          statusDialog: 2,
+          message: e.statusMessage,
+          statusCode: e.statusCode,
+        );
         return state;
       } catch (e) {
         print("testing login riverpod 22 unexpected failed $e");
+        print("testing login reason=login riverpod unexpected error $e");
         ref.read(logRiverpod.notifier).logData(
           username: username,
           module: "authentication",
@@ -126,11 +147,16 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
           tableName: "login",
         );
 
-        state = state.copyWith(statusDialog: 2, message: 'login gagal', statusCode: '1000');
+        state = state.copyWith(
+          statusDialog: 2,
+          message: e.toString(),
+          statusCode: '1000',
+        );
         return state;
       }
     }else {
       print("testing login riverpod 23 invalid input or connection");
+      print("testing login reason=username/password kosong atau koneksi offline");
       state = state.copyWith(statusDialog: 2, message: 'isi username dan password dengan benar...', statusCode: '403');
       return state;
     }

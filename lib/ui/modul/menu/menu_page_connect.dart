@@ -31,23 +31,11 @@ final _timeProvider = StreamProvider<DateTime>((ref) {
 });
 
 final listDataStokSna = StateProvider.autoDispose<List>((ref) => []);
-final selectedIndex = StateProvider.autoDispose<int>((ref) => 0);
+final selectedIndex = StateProvider<int>((ref) => 0);
 final _navigationSetting = StateProvider.autoDispose<bool>((ref) => false);
 final hightFinalCard = StateProvider.autoDispose<double>((ref) => 0.0);
 final listTargetKunjunganMenu = StateProvider.autoDispose<List>((ref) => []);
 final statusRefreshHome = StateProvider.autoDispose<bool>((ref) => false);
-
-final _screens = StateProvider.autoDispose<List<Widget>>((ref) => [
-      SizedBox(),
-      BodyFormReport(),
-      SizedBox(),
-      SizedBox(),
-      SizedBox(),
-      SizedBox(),
-      SizedBox(),
-      SizedBox(),
-      SizedBox(),
-    ]);
 
 final bottomItems = StateProvider.autoDispose<List<dynamic>>(
   (ref) => BottomMenuNavigationHelper.items,
@@ -69,6 +57,9 @@ class MenuPageConnect extends HookConsumerWidget {
 
     final _isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     final double _hightPage = MediaQuery.of(context).size.height;
+    final _formReportScreen = BodyFormReport(
+      key: ValueKey('form-report-${refreshKey ?? 'initial'}'),
+    );
 
     final _globalLocalStorage = ref.read(globalLocalStorage);
 
@@ -250,49 +241,7 @@ class MenuPageConnect extends HookConsumerWidget {
                         ),
                         GestureDetector(
                           onTap: () async {
-                            final _box = await accessTokenBox;
-                            String _expToken =
-                                await _box.get("exp_token").toString();
-                            int _unixTime = int.parse(_expToken);
-                            DateTime _utcTime =
-                                DateTime.fromMillisecondsSinceEpoch(
-                                    _unixTime * 1000,
-                                    isUtc: true);
-                            DateTime _localTime = _utcTime.toLocal();
-                            DateTime _timeNow = DateTime.now();
-
-                            if (_timeNow.isBefore(_localTime)) {
-                              ref.read(onTapReportProvider).onTapReport();
-                            } else {
-                              DialogBasic().voidDialogBasic(
-                                padding: EdgeInsets.only(
-                                    left: 30.w, right: 30.w, bottom: 30.h),
-                                borderRadius: BorderRadius.circular(10.r),
-                                color: kWhiteColor,
-                                context: context,
-                                CloseIconStatus: false,
-                                barrierDismissible: false,
-                                autoClose: false,
-                                contentDialog:
-                                    ComponenContentDialog_ImageAndTitleTextAndButtonText(
-                                  image:
-                                      'assets/animations/peringatan_lottie.json',
-                                  text: Text(
-                                      "Untuk menjaga keamanan akun Anda, sesi telah berakhir. Silakan login kembali untuk mendapatkan akses baru...",
-                                      style: TextStyle(
-                                          fontWeight: regular,
-                                          fontSize: defaultFont14,
-                                          color: kGreyColor)),
-                                  textButton: 'Ok',
-                                  onTap: () async {
-                                    await Workmanager().cancelAll();
-                                    Navigator.of(context)
-                                        .popUntil((route) => route.isFirst);
-                                    FlutterExitApp.exitApp();
-                                  },
-                                ),
-                              );
-                            }
+                            ref.read(onTapReportProvider).onTapReport();
                           },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
@@ -556,7 +505,11 @@ class MenuPageConnect extends HookConsumerWidget {
                       children: [
                         if (BottomMenuNavigationHelper.isWebViewTab(
                             ref.watch(selectedIndex))) ...[_body1Dashboard()],
-                        ref.watch(_screens)[ref.watch(selectedIndex)],
+                        if (ref.watch(selectedIndex) ==
+                            BottomMenuNavigationHelper.formReportIndex)
+                          _formReportScreen
+                        else
+                          const SizedBox.shrink(),
                       ],
                     )),
                   ),

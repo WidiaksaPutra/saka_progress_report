@@ -17,10 +17,14 @@ class DropdownListProjectProgressReport implements InterfaceDropdownListProjectP
   @override
   Future dropdownListProjectProgressReport({required String token, required String type}) async{
     try {
+      print("testing data dropdrown project progress report");
+      print("testing data dropdrown project progress report 1 token=$token type=$type");
       Map<String, String> parameterApi = {
         'type' : type,
       };
       String? parameterString = Uri(queryParameters: parameterApi).query;
+      final requestUrl = "${BASICAPI.baseURL}$urlDropdownListProjectProgressReport" + parameterString;
+      print("testing data dropdrown project progress report request_url=$requestUrl");
       final responsBody = await BASICAPI.client.get(Uri.parse("${BASICAPI.baseURL}$urlDropdownListProjectProgressReport" + parameterString),
         headers: <String, String> {
           'Authorization': 'Bearer $token',
@@ -29,29 +33,45 @@ class DropdownListProjectProgressReport implements InterfaceDropdownListProjectP
           "Connection": "keep-alive",
         },
       ).timeout(const Duration(minutes: 3));
-
+      print("testing data dropdrown project progress report response_status=${responsBody.statusCode}");
+      print("testing data dropdrown project progress report response_length=${responsBody.body.length}");
+      print("testing data dropdrown project progress report 2");
       final _jsonData = responsBody.body;
+      print("testing data dropdrown project progress report json_preview=${_jsonData.length > 180 ? _jsonData.substring(0, 180) : _jsonData}");
       final _listProjectProgressReport = modelListProjectDropdownProgressReportFromJson(_jsonData);
 
+      print("testing data dropdrown project progress report parse_done");
+      print("testing data dropdrown project progress report 3");
       final _meta = _listProjectProgressReport.meta;
       final _data = _listProjectProgressReport.data;
+      print("testing data dropdrown project progress report meta_code=${_meta?.code} meta_message=${_meta?.message}");
+      print("testing data dropdrown project progress report data_count=${_data?.length ?? 0}");
+      if (_data != null && _data.isNotEmpty) {
+        print("testing data dropdrown project progress report first_item_id=${_data.first.id} first_item_label=${_data.first.label}");
+      } else {
+        print("testing data dropdrown project progress report data_empty_for_type=$type");
+      }
 
-      if(_meta!.code == 200){
+      final metaCode = _meta?.code;
+      final metaMessage = _meta?.message;
+      print("testing data dropdrown project progress report : $metaCode $_data");
+      if(metaCode == 200){
         final parse = await json.decode(_jsonData);
         ModelListProjectDropdownProgressReport _progressReport = ModelListProjectDropdownProgressReport.fromJson(parse);
         return dataDropdown = {
-          'code': _meta.code,
-          'message': _meta.message,
+          'code': metaCode,
+          'message': metaMessage,
           'data': _data
         };
       }else{
         return dataDropdown = {
-          'code': _meta.code,
-          'message': _meta.message,
+          'code': metaCode,
+          'message': metaMessage,
           'data': []
         };
       }
     } catch (e) {
+      print("testing data dropdrown project progress report catch=$e");
       return dataDropdown = {
         'code': '999',
         'message': '$e',

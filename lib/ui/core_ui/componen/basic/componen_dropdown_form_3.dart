@@ -22,7 +22,6 @@ class ComponenDropdownForm3 extends HookWidget{
 
   @override
   Widget build(BuildContext context) {
-    final _statusController = useState<bool>(false);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -36,17 +35,16 @@ class ComponenDropdownForm3 extends HookWidget{
           },
           onSelected: onSelect,
           fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
-            if(enabled == true){
-              if(_statusController.value == true){
-                _statusController.value = false;
-                controller.text = "";
-              }
-            }else{
-              if(_statusController.value == false){
-                _statusController.value = true;
-              }
-            }
             return TextFormField(
+              onTap: () {
+                if (enabled == true) {
+                  controller.value = const TextEditingValue(
+                    text: '',
+                    selection: TextSelection.collapsed(offset: 0),
+                  );
+                  focusNode.requestFocus();
+                }
+              },
               keyboardType: TextInputType.multiline,
               maxLines: null,
               enabled: enabled,

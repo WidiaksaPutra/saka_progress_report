@@ -1,4 +1,4 @@
-// ignore_for_file: invalid_use_of_protected_member, prefer_const_constructors, no_leading_underscores_for_local_identifiers, unrelated_type_equality_checks, use_build_context_synchronously, await_only_futures, unused_element, must_be_immutable, unused_local_variable
+// ignore_for_file: invalid_use_of_protected_member, prefer_const_constructors, no_leading_underscores_for_local_identifiers, unrelated_project_equality_checks, use_build_context_synchronously, await_only_futures, unused_element, must_be_immutable
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -48,19 +48,25 @@ class DropdownTypeProgress extends HookConsumerWidget {
       required String value,
     }) async{
       List _data = value.split("_");
+      final String _selectedType = _data[1].toString().trim();
+      final String _selectedProjectInputType = _data[2].toString().trim();
+      print(
+        "testing data dropdrown project type_select raw=$value parsed_type=$_selectedType parsed_project_input=$_selectedProjectInputType",
+      );
       ref.read(typePelaporan.notifier).state = null;
       ref.read(projectInputTypePelaporan.notifier).state = null;
 
       ref.read(idProjectPelaporan.notifier).state = null;
       _jenisType.value = [];
      
-      ref.read(typePelaporan.notifier).state = _data[1];
-      ref.read(projectInputTypePelaporan.notifier).state = _data[2];
+      ref.read(typePelaporan.notifier).state = _selectedType;
+      ref.read(projectInputTypePelaporan.notifier).state = _selectedProjectInputType;
     },[]);
 
     return ComponenDropdownForm2_1(
       onSelected: (String value) async{
         FocusManager.instance.primaryFocus?.unfocus();
+        ref.read(typePelaporanError.notifier).state = false;
         _textFormLaporan.value?.put('dropdownTypeProgress', value);
         await searchOnTap(value: value);
       },
@@ -85,6 +91,7 @@ class DropdownTypeProgress extends HookConsumerWidget {
         
         return TextFormField(
           onTap: (){
+            ref.read(typePelaporanError.notifier).state = false;
             ref.read(typePelaporan.notifier).state = null;
             ref.read(projectInputTypePelaporan.notifier).state = null;
             ref.read(idProjectPelaporan.notifier).state = null;

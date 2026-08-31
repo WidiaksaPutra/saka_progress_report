@@ -29,7 +29,7 @@ class ModelListProjectDropdownProgressReport {
 }
 
 class Datum {
-    final int? id;
+    final String? id;
     final String? label;
 
     Datum({

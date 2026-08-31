@@ -8,7 +8,7 @@ import 'package:sales_progress_report/service/dropdown/dropdown_list_type_progre
 import 'package:sales_progress_report/service/dropdown/dropdown_list_type_progress_report/interface_dropdown_list_type_progress_report.dart';
 import 'package:sales_progress_report/shared/theme_hive.dart';
 
-final dropdownRiverpodListTypeProgressReport = StateNotifierProvider.autoDispose<DropdownRiverpodListType, DropdownRiverpodListTypeState>((ref) {
+final dropdownRiverpodListTypeProgressReport = StateNotifierProvider<DropdownRiverpodListType, DropdownRiverpodListTypeState>((ref) {
   final serviceDropdownProgressReport = ref.read(injectionDropdownListTypeProgressReport);
   final _tokenLocalStorage = ref.read(globalLocalStorage);
   return DropdownRiverpodListType(serviceDropdownProgressReport, _tokenLocalStorage);
@@ -40,14 +40,14 @@ class DropdownRiverpodListType extends StateNotifier<DropdownRiverpodListTypeSta
           await (await dropdownListTypeProgressReportBox).add(_dropdownListTypeProgressReportHive);
         }
         state = state.copyWith(
-          statusCode: _dataDropdown['code'],
-          message: _dataDropdown['message'],
+          statusCode: _dataDropdown['code'].toString(),
+          message: _dataDropdown['message'].toString(),
           data: (await dropdownListTypeProgressReportBox).values.toList(),
         );
       }else{
         state = state.copyWith(
-          statusCode: _dataDropdown['code'],
-          message: _dataDropdown['message'],
+          statusCode: _dataDropdown['code'].toString(),
+          message: _dataDropdown['message'].toString(),
           data: [],
         );
       }

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sales_progress_report/ui/core_ui/componen/customize/card_button.dart';
+import 'package:sales_progress_report/ui/modul/form_visit/body_form_visit.dart';
 import 'package:sales_progress_report/ui/modul/form_visit/dialog_pelaporan.dart';
 
 final loadingFormLaporan = StateProvider.autoDispose<bool>((ref) => false);
@@ -32,6 +33,20 @@ class SubmitLaporan extends HookConsumerWidget {
       sizeFont: 20,  
       isLoading: _loadingForm,
       onClicked: (){
+        final bool typeEmpty = type.trim().isEmpty;
+        final bool reportEmpty = reportDescription.text.trim().isEmpty;
+
+        if (typeEmpty || reportEmpty) {
+          if (typeEmpty) {
+            ref.read(typePelaporanError.notifier).state = true;
+          }
+          if (reportEmpty) {
+            ref.read(laporanProgressError.notifier).state = true;
+          }
+
+          return;
+        }
+
         otherFunction();
         if(_loadingForm == false){
           ref.read(loadingFormLaporan.notifier).state = true;

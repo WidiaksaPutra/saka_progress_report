@@ -30,6 +30,8 @@ Future<File?> addDateToImageIsolate({
   required String index,
 }) async {
   final now = DateTime.now();
+  String formatWatermarkDate(DateTime value) =>
+      formatDateAll.format(value).replaceAll(RegExp(r'\s*\([^)]*\)'), '');
 
   final hashDateTime = "${Hashing().shortHashing(
     data: formatDateAll.format(now),
@@ -37,14 +39,14 @@ Future<File?> addDateToImageIsolate({
 
   final kodeFoto = asalFoto == 'Camera' ? 'C' : 'G';
 
-  final tanggalGambarText = date != null && formatDateAll.format(date) != formatDateAll.format(now)
-  ? formatDateAll.format(date)
-  : 'Tanggal Gambar Tidak Tersedia';
+  final tanggalGambarText = date != null
+      ? formatWatermarkDate(date)
+      : 'Tanggal Gambar Tidak Tersedia';
 
   final param = AddDateParam(
     bytes: bytes,
     tanggalGambarText: tanggalGambarText,
-    tanggalSekarangText: formatDateAll.format(now),
+    tanggalSekarangText: formatWatermarkDate(now),
     kodeFoto: kodeFoto,
     hashDateTime: hashDateTime,
   );
@@ -53,25 +55,66 @@ Future<File?> addDateToImageIsolate({
     final image = img.decodeImage(param.bytes);
     if (image == null) return null;
 
-    final text = 'Tgl Gambar: ${param.tanggalGambarText}\n'
-    'Tgl Saat Ini: ${param.tanggalSekarangText}\n'
-    '${param.kodeFoto}-${param.hashDateTime}';
+    img.fillRect(
+      image,
+      x1: 16,
+      y1: 16,
+      x2: 500,
+      y2: 138,
+      color: img.ColorRgba8(12, 16, 24, 175),
+    );
 
     img.fillRect(
       image,
-      x1: 15,
-      y1: 15,
-      x2: 420,
-      y2: 95,
-      color: img.ColorRgba8(0, 0, 0, 130),
+      x1: 16,
+      y1: 16,
+      x2: 28,
+      y2: 138,
+      color: img.ColorRgba8(220, 38, 38, 235),
     );
 
     img.drawString(
       image,
-      text,
+      'Tanggal Gambar',
       font: img.arial14,
-      x: 20,
-      y: 20,
+      x: 42,
+      y: 24,
+      color: img.ColorRgb8(255, 214, 214),
+    );
+
+    img.drawString(
+      image,
+      param.tanggalGambarText,
+      font: img.arial14,
+      x: 42,
+      y: 42,
+      color: img.ColorRgb8(255, 255, 255),
+    );
+
+    img.drawString(
+      image,
+      'Tanggal Saat Ini',
+      font: img.arial14,
+      x: 42,
+      y: 72,
+      color: img.ColorRgb8(255, 214, 214),
+    );
+
+    img.drawString(
+      image,
+      param.tanggalSekarangText,
+      font: img.arial14,
+      x: 42,
+      y: 90,
+      color: img.ColorRgb8(255, 255, 255),
+    );
+
+    img.drawString(
+      image,
+      '${param.kodeFoto}-${param.hashDateTime}',
+      font: img.arial14,
+      x: 42,
+      y: 116,
       color: img.ColorRgb8(255, 255, 255),
     );
 

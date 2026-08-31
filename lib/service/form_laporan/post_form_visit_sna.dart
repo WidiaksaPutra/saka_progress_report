@@ -65,6 +65,8 @@ class PostFormLaporanApi implements InterfacePostFormLaporan{
       final streamRespons = await formLaporanPost.send().timeout(const Duration(minutes: 6));
       final respons = await http.Response.fromStream(streamRespons).timeout(const Duration(minutes: 6));
       final _jsonData = respons.body;
+      print("testing submit laporan response_status=${respons.statusCode}");
+      print("testing submit laporan response_body=${_jsonData.length > 500 ? _jsonData.substring(0, 500) : _jsonData}");
       final _postLaporanRespons = modelMetaFromJson(_jsonData);
 
       final _meta = _postLaporanRespons.meta;

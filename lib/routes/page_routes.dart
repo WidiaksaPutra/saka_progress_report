@@ -18,11 +18,14 @@ abstract class AppRoutes{
         return Auth(login: argument['login']!,);
       }),
       GoRoute(path: RouteName.menuPageConnect, builder: (context, state){
-        final argument = state.extra as Map<String, int>? ?? {};
-        final refreshKey = state..uri.queryParameters['refresh'];
+        final argument = state.extra as Map<String, dynamic>? ?? {};
+        final refreshKey = argument['refresh'] ?? state.uri.queryParameters['refresh'];
+        final select = argument['select'] is int
+            ? argument['select'] as int
+            : int.tryParse(argument['select']?.toString() ?? '') ?? 0;
         return MenuPageConnect(
-          key: ValueKey(state.extra.hashCode),
-          select: double.parse(argument['select']!.toString()).toInt(),
+          key: ValueKey(refreshKey ?? select),
+          select: select,
           refreshKey: refreshKey,
         );
       }),
