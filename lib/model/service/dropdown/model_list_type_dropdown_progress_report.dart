@@ -29,9 +29,9 @@ class ModelListTypeDropdownProgressReport {
 }
 
 class Datum {
-    final int? id;
-    final String? type;
-    final String? projectInputType;
+    final dynamic id;
+    final dynamic type;
+    final dynamic projectInputType;
 
     Datum({
         this.id,

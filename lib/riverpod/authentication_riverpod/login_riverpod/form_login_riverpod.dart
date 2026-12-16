@@ -5,53 +5,62 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sales_progress_report/riverpod/authentication_riverpod/login_riverpod/form_login_riverpod_state.dart';
 import 'package:sales_progress_report/riverpod/core_control/riverpod/log_riverpod/log_riverpod.dart';
+import 'package:sales_progress_report/riverpod/core_control/riverpod/storage/profile_local_storage.dart';
 import 'package:sales_progress_report/service/authentication/login/excaption_login.dart';
 import 'package:sales_progress_report/service/authentication/login/injection_login.dart';
 import 'package:sales_progress_report/service/authentication/login/interface_login.dart';
+import 'package:sales_progress_report/service/profile/get_profile/injection_get_profile.dart';
+import 'package:sales_progress_report/service/profile/get_profile/interface_get_profile.dart';
 import 'package:sales_progress_report/session/session_notifier.dart';
 import 'package:sales_progress_report/riverpod/authentication_riverpod/login_riverpod/helper_initial.dart';
 import 'package:sales_progress_report/shared/theme_hive.dart';
 import 'interface_form_login_riverpod.dart';
 
-final formLoginRiverpod = StateNotifierProvider<FormLoginRiverpod, FormLoginRiverpodState>((ref) {
+final formLoginRiverpod =
+    StateNotifierProvider<FormLoginRiverpod, FormLoginRiverpodState>((ref) {
   final serviceLogin = ref.read(injectionLogin);
-  return FormLoginRiverpod(ref, serviceLogin);
+  final serviceGetProfile = ref.read(injectionGetProfile);
+  return FormLoginRiverpod(ref, serviceLogin, serviceGetProfile);
 });
 
-class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements InterfaceFormLoginRiverpod{
+class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState>
+    implements InterfaceFormLoginRiverpod {
   final Ref ref;
   final InterfaceLogin serviceLogin;
-  FormLoginRiverpod(this.ref, this.serviceLogin) : super(FormLoginRiverpodState(statusDialog: 0, message: '', statusCode: ''));
+  final InterfaceGetProfile serviceGetProfile;
+  FormLoginRiverpod(this.ref, this.serviceLogin, this.serviceGetProfile)
+      : super(FormLoginRiverpodState(
+            statusDialog: 0, message: '', statusCode: ''));
 
   @override
   Future<FormLoginRiverpodState> loginData({
     required String username,
     required String password,
     required bool connection,
-  }) async{
+  }) async {
     print("LOGIN_FLOW start username=$username connection=$connection");
-    if (username != ""
-      && password != ""
-      && connection == true) {
-      try{
+    if (username != "" && password != "" && connection == true) {
+      try {
         print("testing login riverpod 1 request api start");
         final _loginProses = await serviceLogin.loginUser(
           username: username,
           password: password,
         );
-        print("testing login riverpod 2 request api success token=${_loginProses.token}");
+        print(
+            "testing login riverpod 2 request api success token=${_loginProses.token}");
 
-        state = state.copyWith(statusDialog: 1, message: 'success', statusCode: '200');
+        state = state.copyWith(
+            statusDialog: 1, message: 'success', statusCode: '200');
         print("testing login riverpod 3 state success set");
 
         ref.read(logRiverpod.notifier).logData(
-          username: username,
-          module: "authentication",
-          transactionType: "LOGIN",
-          actionDetails: "login berhasil",
-          status: "1",
-          tableName: "login",
-        );
+              username: username,
+              module: "authentication",
+              transactionType: "LOGIN",
+              actionDetails: "login berhasil",
+              status: "1",
+              tableName: "login",
+            );
         print("testing login riverpod 4 logData success requested");
 
         final typeBox = await dropdownListTypeProgressReportBox;
@@ -75,13 +84,31 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
         try {
           print("testing login riverpod 8 save token start");
           await ref.read(sessionNotifierProvider.notifier).dataToken(
-            _loginProses.token,
-            _loginProses.endPoin1,
-            _loginProses.endPoin2,
-          );
+                _loginProses.token,
+                _loginProses.endPoin1,
+                _loginProses.endPoin2,
+              );
           print("testing login riverpod 9 save token done");
         } catch (e) {
           print("testing login riverpod 10 save token failed $e");
+        }
+
+        try {
+          final _profileLocalStorage = ref.read(profileLocalStorage);
+          print("testing login riverpod 10a get profile start");
+          final _profileResponse =
+              await serviceGetProfile.getProfile(token: _loginProses.token);
+          print(
+              "testing login riverpod 10b get profile response code=${_profileResponse['code']}");
+          if (_profileResponse['code'] == 200 &&
+              _profileResponse['data'] != null) {
+            final bool _profileUpdated = await _profileLocalStorage
+                .replaceIfDifferent(_profileResponse['data']);
+            print(
+                "testing login riverpod 10c profile_updated=$_profileUpdated");
+          }
+        } catch (e) {
+          print("testing login riverpod 10e get/save profile failed $e");
         }
 
         try {
@@ -117,17 +144,19 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
 
         print("testing login riverpod 20 end success");
         return state;
-      }on ExcaptionLogin catch (e) {
-        print("testing login riverpod 21 api failed code=${e.statusCode} message=${e.statusMessage}");
-        print("testing login reason=api login gagal code=${e.statusCode} message=${e.statusMessage}");
+      } on ExcaptionLogin catch (e) {
+        print(
+            "testing login riverpod 21 api failed code=${e.statusCode} message=${e.statusMessage}");
+        print(
+            "testing login reason=api login gagal code=${e.statusCode} message=${e.statusMessage}");
         ref.read(logRiverpod.notifier).logData(
-          username: username,
-          module: "authentication",
-          transactionType: "LOGIN",
-          actionDetails: "login gagal ${e.statusCode} ${e.statusMessage}",
-          status: "0",
-          tableName: "login",
-        );
+              username: username,
+              module: "authentication",
+              transactionType: "LOGIN",
+              actionDetails: "login gagal ${e.statusCode} ${e.statusMessage}",
+              status: "0",
+              tableName: "login",
+            );
 
         state = state.copyWith(
           statusDialog: 2,
@@ -139,13 +168,13 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
         print("testing login riverpod 22 unexpected failed $e");
         print("testing login reason=login riverpod unexpected error $e");
         ref.read(logRiverpod.notifier).logData(
-          username: username,
-          module: "authentication",
-          transactionType: "LOGIN",
-          actionDetails: "login gagal unknown $e",
-          status: "0",
-          tableName: "login",
-        );
+              username: username,
+              module: "authentication",
+              transactionType: "LOGIN",
+              actionDetails: "login gagal unknown $e",
+              status: "0",
+              tableName: "login",
+            );
 
         state = state.copyWith(
           statusDialog: 2,
@@ -154,10 +183,14 @@ class FormLoginRiverpod extends StateNotifier<FormLoginRiverpodState> implements
         );
         return state;
       }
-    }else {
+    } else {
       print("testing login riverpod 23 invalid input or connection");
-      print("testing login reason=username/password kosong atau koneksi offline");
-      state = state.copyWith(statusDialog: 2, message: 'isi username dan password dengan benar...', statusCode: '403');
+      print(
+          "testing login reason=username/password kosong atau koneksi offline");
+      state = state.copyWith(
+          statusDialog: 2,
+          message: 'isi username dan password dengan benar...',
+          statusCode: '403');
       return state;
     }
   }

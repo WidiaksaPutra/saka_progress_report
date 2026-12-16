@@ -1,4 +1,4 @@
-abstract class RouteName{
+abstract class RouteName {
   static const splashScreen = '/';
   static const dashboard = '/dashboard';
   static const auth = '/auth';
@@ -20,9 +20,12 @@ abstract class RouteName{
   static const appDetailListReport = '/appDetailListReport';
   static const appListSurvey = '/appListSurvey';
   static const appDetailListSurvey = '/appDetailListSurvey';
-  static const mapsLocationTargetPostRadiusFromLinkAndLedger = '/mapsLocationTargetPostRadiusFromLinkAndLedger';
-  static const mapsLocationTargetPostRadiusFromLink = '/mapsLocationTargetPostRadiusFromLink';
-  static const mapsLocationTargetPostRadiusFrom = '/mapsLocationTargetPostRadiusFrom';
+  static const mapsLocationTargetPostRadiusFromLinkAndLedger =
+      '/mapsLocationTargetPostRadiusFromLinkAndLedger';
+  static const mapsLocationTargetPostRadiusFromLink =
+      '/mapsLocationTargetPostRadiusFromLink';
+  static const mapsLocationTargetPostRadiusFrom =
+      '/mapsLocationTargetPostRadiusFrom';
   static const mapsLocationTargetGetRadius = '/mapsLocationTargetGetRadius';
   static const appFormSurveyTokoBaru = '/appFormSurveyTokoBaru';
   static const appFormSurveyProyekBaru = '/appFormSurveyProyekBaru';
@@ -33,11 +36,16 @@ abstract class RouteName{
   static const appPengajuanKunjungan = '/appPengajuanKunjungan';
   static const appPengajuanTidakKunjungan = '/appPengajuanTidakKunjungan';
   static const appFormAlamatPengiriman = '/appFormAlamatPengiriman';
-  static const appListPengajuanTambahKunjungan = '/appListPengajuanTambahKunjungan';
-  static const appListPengajuanTidakKunjungan = '/appListPengajuanTidakKunjungan';
-  static const appListPengajuanPenggantiKunjungan = '/appListPengajuanPenggantiKunjungan'; 
-  static const appPengajuanPenggantiKunjungan = '/appPengajuanPenggantiKunjungan';
-  static const appPengajuanPenugasanKunjungan = '/appPengajuanPenugasanKunjungan';
+  static const appListPengajuanTambahKunjungan =
+      '/appListPengajuanTambahKunjungan';
+  static const appListPengajuanTidakKunjungan =
+      '/appListPengajuanTidakKunjungan';
+  static const appListPengajuanPenggantiKunjungan =
+      '/appListPengajuanPenggantiKunjungan';
+  static const appPengajuanPenggantiKunjungan =
+      '/appPengajuanPenggantiKunjungan';
+  static const appPengajuanPenugasanKunjungan =
+      '/appPengajuanPenugasanKunjungan';
   static const appFormPenugasanKunjungan = '/appFormPenugasanKunjungan';
   static const appListPenugasanKunjungan = '/appListPenugasanKunjungan';
 

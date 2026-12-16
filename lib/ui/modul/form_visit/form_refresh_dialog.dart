@@ -25,21 +25,21 @@ class FormRefreshDialog extends HookConsumerWidget {
     );
     final _connectionState =
         ref.watch(connectionBasicRiverpod.select((state) => state));
-    final bool isConnectionUnavailable =
-        _connectionState.loading == false && _connectionState.connection == false;
+    final bool isConnectionUnavailable = _connectionState.loading == false &&
+        _connectionState.connection == false;
     final String reportText = isConnectionUnavailable
         ? "Koneksi internet tidak stabil. Refresh tidak dapat dilanjutkan agar data lokal tetap aman. Silakan periksa jaringan lalu coba lagi."
         : _reportText.value;
     return ComponenDialogForm(
       showYesButton: !isConnectionUnavailable,
-      onTapConfirm: () async{
+      onTapConfirm: () async {
         if (isConnectionUnavailable) {
           _reportText.value = reportText;
           _statusBack.value = 0;
           return;
         }
 
-        if(_statusBack.value == 2){
+        if (_statusBack.value == 2) {
           final router = GoRouter.of(context);
           Navigator.of(context).pop();
           router.go(
@@ -52,23 +52,22 @@ class FormRefreshDialog extends HookConsumerWidget {
           return;
         }
 
-        if(_statusBack.value == 3){
+        if (_statusBack.value == 3) {
           return;
         }
 
         _statusBack.value = 3;
 
         Future.microtask(() async {
-          try{
+          try {
             print("refresh_form_laporan start");
 
             final _gambarBox = await listGambarFormLaporanBox;
             final _textBox = await textFormLaporanBox;
             final _typeBox = await dropdownListTypeProgressReportBox;
             final _projectBox = await dropdownListProjectProgressReportBox;
-            final _savedTypeProgress = _textBox.get('dropdownTypeProgress');
             print(
-              "refresh_form_laporan before_clear gambar=${_gambarBox.values.length} text=${_textBox.values.length} type=${_typeBox.values.length} project=${_projectBox.values.length} savedType=${_savedTypeProgress ?? 'null'}",
+              "refresh_form_laporan before_clear gambar=${_gambarBox.values.length} text=${_textBox.values.length} type=${_typeBox.values.length} project=${_projectBox.values.length}",
             );
 
             // Refresh hanya menyentuh storage laporan, lalu memuat ulang semuanya dari database.
@@ -80,37 +79,38 @@ class FormRefreshDialog extends HookConsumerWidget {
 
             ref.invalidate(dropdownRiverpodListTypeProgressReport);
             ref.invalidate(dropdownRiverpodListProjectProgressReport);
+            ref.read(typePelaporan.notifier).state = null;
+            ref.read(projectInputTypePelaporan.notifier).state = null;
+            ref.read(projectPelaporan.notifier).state = null;
+            ref.read(idProjectPelaporan.notifier).state = null;
+            ref.read(typePelaporanError.notifier).state = false;
+            ref.read(gambarLaporanError.notifier).state = false;
+            ref.read(laporanProgressError.notifier).state = false;
+            ref.read(enableSearchTypePelaporan.notifier).state = true;
+            ref.read(textFormLaporan.notifier).state = _textBox;
 
             await ref.read(reportDropdownInitProvider).load(forceReload: true);
             print(
               "refresh_form_laporan reload_done type=${_typeBox.values.length} project=${_projectBox.values.length}",
             );
 
-            if (_savedTypeProgress != null) {
-              await _textBox.put('dropdownTypeProgress', _savedTypeProgress);
-              ref.read(textFormLaporan.notifier).state = null;
-              await Future<void>.delayed(const Duration(milliseconds: 1));
-              ref.read(textFormLaporan.notifier).state = _textBox;
-              print("refresh_form_laporan restored_type_progress=$_savedTypeProgress");
-            }
-
             print(
               "refresh_form_laporan done type_count=${_typeBox.values.length} project_count=${_projectBox.values.length}",
             );
 
-            if(context.mounted){
+            if (context.mounted) {
               _statusBack.value = 2;
             }
-          }catch(e){
+          } catch (e) {
             print("refresh_form_laporan error=$e");
-            if(context.mounted){
+            if (context.mounted) {
               _statusBack.value = 0;
             }
           }
         });
       },
       onTapCancel: () {
-        if(_statusBack.value == 3){
+        if (_statusBack.value == 3) {
           return;
         }
         Navigator.of(context).pop();

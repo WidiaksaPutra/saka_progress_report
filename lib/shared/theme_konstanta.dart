@@ -1,6 +1,6 @@
 // ignore_for_file: constant_identifier_names
 //sna
-const String versiAplikasi = "1.0.6";
+const String versiAplikasi = "1.0.8";
 const String base_logo = "logo_spr";
 
 //mdi

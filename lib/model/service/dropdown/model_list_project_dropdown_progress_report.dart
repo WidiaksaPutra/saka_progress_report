@@ -29,8 +29,8 @@ class ModelListProjectDropdownProgressReport {
 }
 
 class Datum {
-    final String? id;
-    final String? label;
+    final dynamic id;
+    final dynamic label;
 
     Datum({
         this.id,

@@ -1,7 +1,6 @@
 // ignore_for_file: use_super_parameters, library_private_projects_in_public_api, deprecated_member_use, no_leading_underscores_for_local_identifiers, use_build_context_synchronously, must_be_immutable, unnecessary_null_comparison, prefer_const_constructors, prefer_const_literals_to_create_immutables, non_constant_identifier_names, await_only_futures, unused_element, unrelated_project_equality_checks, unnecessary_string_interpolations, avoid_print, unused_label, dead_code, sized_box_for_whitespace
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_exit_app/flutter_exit_app.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -13,17 +12,14 @@ import 'package:sales_progress_report/riverpod/form_laporan/util/on_tap_report_p
 import 'package:sales_progress_report/service/webview/informasi_aplikasi/injection_informasi_aplikasi.dart';
 import 'package:sales_progress_report/service/webview/informasi_aplikasi/interface_gambar_user.dart';
 import 'package:sales_progress_report/shared/theme_font.dart';
-import 'package:sales_progress_report/shared/theme_hive.dart';
 import 'package:sales_progress_report/shared/theme_konstanta.dart';
 import 'package:sales_progress_report/ui/core_ui/componen/basic/componen_container_card_basic_white.dart';
 import 'package:sales_progress_report/ui/core_ui/componen/basic/componen_content_dialog.dart';
 import 'package:sales_progress_report/ui/core_ui/componen/customize/dialog/componen_content_dialog_image_&_title_text_&_2_button_text.dart';
-import 'package:sales_progress_report/ui/core_ui/componen/customize/dialog/componen_content_dialog_image_&_title_text_&_button_text.dart';
 import 'package:sales_progress_report/ui/core_ui/utils/web_page/web_page_link.dart';
 import 'package:sales_progress_report/ui/modul/form_visit/body_form_visit.dart';
 import 'package:sales_progress_report/ui/modul/form_visit/form_refresh_dialog.dart';
 import 'package:sales_progress_report/ui/modul/menu/helper/bottom_menu_navigation_helper.dart';
-import 'package:workmanager/workmanager.dart';
 import '../../../../shared/theme_color.dart';
 
 final _timeProvider = StreamProvider<DateTime>((ref) {

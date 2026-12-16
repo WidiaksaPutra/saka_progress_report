@@ -37,19 +37,23 @@ import 'package:workmanager/workmanager.dart';
 
 
 
+@pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
       await Hive.initFlutter();
 
       final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        await Geolocator.requestPermission();
+      if (permission != LocationPermission.always ||
+          !await Geolocator.isLocationServiceEnabled()) {
+        return true;
       }
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 30),
+        ),
       );
 
       final box = await Hive.openBox('positionBox');

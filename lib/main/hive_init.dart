@@ -1,6 +1,7 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:sales_progress_report/model/hive/dropdown/dropdown_list_project_progress_report/dropdown_list_project_progress_report.dart';
 import 'package:sales_progress_report/model/hive/dropdown/dropdown_list_type_progress_report/dropdown_list_type_progress_report.dart';
+import 'package:sales_progress_report/model/hive/profile/profile_hive.dart';
 import 'package:flutter/material.dart';
 
 class HiveService with WidgetsBindingObserver {
@@ -38,6 +39,7 @@ class HiveService with WidgetsBindingObserver {
   void _registerAdapters() {
     Hive.registerAdapter(DropdownListTypeProgressReportHiveAdapter());
     Hive.registerAdapter(DropdownListProjectProgressReportHiveAdapter());
+    Hive.registerAdapter(ProfileHiveAdapter());
   }
 
   Future<void> _openEssentialBoxes() async {
